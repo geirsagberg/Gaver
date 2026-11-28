@@ -13,6 +13,7 @@ public static class SharedListMappings {
                 Id = wish.Id,
                 Title = wish.Title,
                 Url = wish.Url,
+                Created = wish.Created,
                 Options = wish.Options.Select(option => new WishOptionDto {
                     Id = option.Id,
                     Title = option.Title,
@@ -36,6 +37,7 @@ public static class SharedListMappings {
         Id = wish.Id,
         Title = wish.Title,
         Url = wish.Url,
+        Created = wish.Created,
         Options = wish.Options.Select(WishOptionMappings.ToDto).ToList(),
         BoughtByUserId = wish.BoughtByUserId
     };

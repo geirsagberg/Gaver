@@ -1,5 +1,6 @@
 import { Box, Button, Checkbox, Link, Paper, Typography } from '@mui/material'
 import { FC } from 'react'
+import AddedDate from '~/components/AddedDate'
 import Expander from '~/components/Expander'
 import { useActions, useAppState } from '~/overmind'
 
@@ -50,6 +51,7 @@ const SharedWishListItem: FC<{ wishId: number }> = ({ wishId }) => {
             {wish.url}
           </Link>
         )}
+        <AddedDate created={wish.created} />
       </Box>
       <Expander />
       {boughtByUser ? (

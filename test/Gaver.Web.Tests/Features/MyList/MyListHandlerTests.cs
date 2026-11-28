@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Gaver.Data.Entities;
@@ -52,5 +53,26 @@ public class MyListHandlerTests : DbTestBase<MyListHandler> {
         });
 
         result.Wishes.Should().ContainSingle().Which.Options.Should().ContainSingle().Which.Title.Should().Be("Lakris");
+    }
+
+    [Fact]
+    public async Task Added_wish_has_created_date() {
+        var user = new User {
+            Name = "Bob",
+            WishList = new WishList()
+        };
+        Context.Add(user);
+        Context.SaveChanges();
+
+        var added = await TestSubject.Handle(new AddWishRequest {
+            Title = "Sjokolade",
+            UserId = user.Id
+        }, default);
+        var result = await TestSubject.Handle(new GetMyListRequest {
+            UserId = user.Id
+        });
+
+        added.Created.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
+        result.Wishes.Should().ContainSingle().Which.Created.Should().Be(added.Created);
     }
 }
