@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Gaver.Data.Contracts;
@@ -15,6 +16,8 @@ public class Wish : IEntityWithId {
 
     [MaxLength(255)]
     public string? Url { get; set; }
+
+    public DateTimeOffset? Created { get; set; }
 
     public virtual User? BoughtByUser { get; set; }
     public virtual WishList? WishList { get; set; }

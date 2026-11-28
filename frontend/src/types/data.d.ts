@@ -58,6 +58,7 @@ export interface SharedWishDto {
   id: number
   title: string
   url: string
+  created?: string
   options: WishOptionDto[]
   boughtByUserId?: number
 }
@@ -93,6 +94,7 @@ export interface WishDto {
   id: number
   title: string
   url: string
+  created?: string
   options: WishOptionDto[]
 }
 export interface SetWishesOrderRequest {

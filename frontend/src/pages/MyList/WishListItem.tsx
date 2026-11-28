@@ -1,5 +1,6 @@
 import { Box, Icon, IconButton, Link, Paper, Typography } from '@mui/material'
 import { FC } from 'react'
+import AddedDate from '~/components/AddedDate'
 import Expander from '~/components/Expander'
 import { useActions, useAppState } from '~/overmind'
 import { listItemStyles } from '~/theme'
@@ -22,6 +23,7 @@ const WishListItem: FC<{ wishId: number }> = ({ wishId }) => {
             {wish.url}
           </Link>
         )}
+        <AddedDate created={wish.created} />
       </Box>
       <Expander />
       <div>

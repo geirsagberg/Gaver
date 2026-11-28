@@ -23,6 +23,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
         var wish = new Wish {
             Title = request.Title,
             Url = request.Url,
+            Created = DateTimeOffset.UtcNow,
             WishList = wishList
         };
         context.Add(wish);
