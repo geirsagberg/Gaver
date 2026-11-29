@@ -9,6 +9,10 @@ param location string = resourceGroup().location
 
 var appName = 'gaver-web'
 
+// The GitHub Actions login that deploys code and swaps slots.
+var deployerPrincipalId = 'fab0865c-a7e2-4a64-b9f7-2b6640a20b2c'
+var websiteContributorRoleId = 'de139f84-1756-47ae-9be6-808fbbe84772'
+
 // Secrets are read from Key Vault at runtime. Each secret name uses `--` as
 // the section separator, which becomes `__` in the app setting name.
 var secretNames = [
@@ -81,6 +85,16 @@ resource staging 'Microsoft.Web/sites/slots@2024-04-01' = {
     serverFarmId: plan.id
     httpsOnly: true
     siteConfig: siteConfig
+  }
+}
+
+resource deployerAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: app
+  name: guid(app.id, deployerPrincipalId, websiteContributorRoleId)
+  properties: {
+    principalId: deployerPrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', websiteContributorRoleId)
   }
 }
 
