@@ -1,0 +1,139 @@
+// Web hosting for Gaver: a Linux plan, the app with a staging slot, and a
+// managed certificate for the custom domain. The database, Key Vault and
+// other stateful resources live outside this stack and are only referenced.
+
+@description('Custom domain to bind. Set to an empty string until the domain points at this app.')
+param customDomain string = 'gaver.sagberg.net'
+
+param location string = resourceGroup().location
+
+var appName = 'gaver-web'
+
+// Secrets are read from Key Vault at runtime. Each secret name uses `--` as
+// the section separator, which becomes `__` in the app setting name.
+var secretNames = [
+  'ConnectionStrings--GaverContext'
+  'auth0--ClientSecret'
+  'mail--FeedbackAddress'
+  'mail--SendGridApiKey'
+  'mail--SmtpUsername'
+  'mail--SmtpPassword'
+]
+
+var appSettings = [
+  for name in secretNames: {
+    name: replace(name, '--', '__')
+    value: '@Microsoft.KeyVault(VaultName=${keyVault.name};SecretName=${name})'
+  }
+]
+
+var siteConfig = {
+  linuxFxVersion: 'DOTNETCORE|10.0'
+  appCommandLine: 'dotnet Gaver.Web.dll'
+  alwaysOn: true
+  healthCheckPath: '/health'
+  http20Enabled: true
+  ftpsState: 'Disabled'
+  minTlsVersion: '1.2'
+  appSettings: appSettings
+}
+
+resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
+  name: 'gaver'
+}
+
+resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
+  name: 'gaver-linux'
+  location: location
+  kind: 'linux'
+  sku: {
+    name: 'P0v3'
+  }
+  properties: {
+    reserved: true
+  }
+}
+
+resource app 'Microsoft.Web/sites@2024-04-01' = {
+  name: appName
+  location: location
+  kind: 'app,linux'
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {
+    serverFarmId: plan.id
+    httpsOnly: true
+    siteConfig: siteConfig
+  }
+}
+
+resource staging 'Microsoft.Web/sites/slots@2024-04-01' = {
+  parent: app
+  name: 'staging'
+  location: location
+  kind: 'app,linux'
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {
+    serverFarmId: plan.id
+    httpsOnly: true
+    siteConfig: siteConfig
+  }
+}
+
+// Each slot has its own identity, and both need to read the secrets.
+resource secretAccess 'Microsoft.KeyVault/vaults/accessPolicies@2023-07-01' = {
+  parent: keyVault
+  name: 'add'
+  properties: {
+    accessPolicies: [
+      {
+        tenantId: tenant().tenantId
+        objectId: app.identity.principalId
+        permissions: {
+          secrets: ['get']
+        }
+      }
+      {
+        tenantId: tenant().tenantId
+        objectId: staging.identity.principalId
+        permissions: {
+          secrets: ['get']
+        }
+      }
+    ]
+  }
+}
+
+// A managed certificate needs the hostname bound first, and the binding can
+// only use the certificate once it exists, so TLS is enabled in a module.
+resource hostname 'Microsoft.Web/sites/hostNameBindings@2024-04-01' = if (!empty(customDomain)) {
+  parent: app
+  name: customDomain
+  properties: {
+    siteName: app.name
+    hostNameType: 'Verified'
+    customHostNameDnsRecordType: 'CName'
+  }
+}
+
+resource certificate 'Microsoft.Web/certificates@2024-04-01' = if (!empty(customDomain)) {
+  name: '${appName}-${customDomain}'
+  location: location
+  properties: {
+    serverFarmId: plan.id
+    canonicalName: customDomain
+  }
+  dependsOn: [hostname]
+}
+
+module tls 'tls.bicep' = if (!empty(customDomain)) {
+  name: 'tls'
+  params: {
+    appName: app.name
+    hostname: customDomain
+    thumbprint: certificate!.properties.thumbprint
+  }
+}
