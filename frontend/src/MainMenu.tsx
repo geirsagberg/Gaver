@@ -49,7 +49,7 @@ const SharedListsMenuItem = () => {
 }
 
 const LicensesMenuItem = () => (
-  <ListItemButton href="/dist/licenses.txt" component={Link} target="_blank" color="inherit">
+  <ListItemButton href="/licenses.txt" component={Link} target="_blank" color="inherit">
     <ListItemIcon>
       <Icon>copyright</Icon>
     </ListItemIcon>

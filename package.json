@@ -82,6 +82,7 @@
     "postcss-import": "^16.1.0",
     "postcss-nested": "^7.0.2",
     "postcss-simple-vars": "^7.0.1",
+    "rollup-plugin-license": "^3.7.2",
     "ts-jest": "^29.2.5",
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
