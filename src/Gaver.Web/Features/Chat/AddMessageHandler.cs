@@ -1,12 +1,12 @@
 using Gaver.Data;
 using Gaver.Data.Entities;
 using Gaver.Web.Contracts;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Chat;
 
 public class AddMessageHandler(GaverContext context, IClientNotifier clientNotifier) : IRequestHandler<AddMessageRequest, ChatMessageDto> {
-    public async Task<ChatMessageDto> Handle(AddMessageRequest request, CancellationToken token = default) {
+    public async ValueTask<ChatMessageDto> Handle(AddMessageRequest request, CancellationToken token = default) {
         var userId = request.UserId;
         var chatMessage = new ChatMessage {
             Text = request.Text,

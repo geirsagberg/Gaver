@@ -1,6 +1,6 @@
 using System.Net;
 using System.Threading.Tasks;
-using FluentAssertions;
+using AwesomeAssertions;
 using Gaver.Data.Entities;
 using Xunit;
 using Xunit.Abstractions;

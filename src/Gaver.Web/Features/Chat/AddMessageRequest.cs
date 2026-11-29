@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using Gaver.Web.Contracts;
 using HybridModelBinding;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Chat;
 

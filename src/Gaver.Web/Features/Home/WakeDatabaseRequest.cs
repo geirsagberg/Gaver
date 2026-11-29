@@ -1,4 +1,4 @@
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Home;
 

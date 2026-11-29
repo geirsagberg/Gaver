@@ -4,7 +4,7 @@ using Gaver.Common.Extensions;
 using Gaver.Data;
 using Gaver.Data.Entities;
 using Gaver.Web.Exceptions;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gaver.Web.Features.UserGroups;
@@ -13,7 +13,7 @@ public class UserGroupHandler(GaverContext context) : IRequestHandler<GetMyUserG
     IRequestHandler<CreateUserGroupRequest, UserGroupDto>,
     IRequestHandler<UpdateUserGroupRequest>,
     IRequestHandler<DeleteUserGroupRequest> {
-    public async Task<UserGroupDto> Handle(CreateUserGroupRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<UserGroupDto> Handle(CreateUserGroupRequest request, CancellationToken cancellationToken) {
         var user = await context.GetOrDieAsync<User>(request.UserId);
         var userGroup = new UserGroup {
             Name = request.Name,
@@ -29,7 +29,7 @@ public class UserGroupHandler(GaverContext context) : IRequestHandler<GetMyUserG
         return UserGroupMappings.ToDto(userGroup);
     }
 
-    public async Task Handle(DeleteUserGroupRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(DeleteUserGroupRequest request, CancellationToken cancellationToken) {
         var userGroup =
             await context.UserGroups.SingleOrDefaultAsync(ug => ug.Id == request.UserGroupId && ug.UserGroupConnections.Any(c => c.UserId == request.UserId), cancellationToken) ?? throw new FriendlyException("Finner ikke oppgitt gruppe");
 
@@ -40,9 +40,10 @@ public class UserGroupHandler(GaverContext context) : IRequestHandler<GetMyUserG
 
         context.Remove(userGroup);
         await context.SaveChangesAsync(cancellationToken);
+        return Unit.Value;
     }
 
-    public async Task<UserGroupsDto> Handle(GetMyUserGroupsRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<UserGroupsDto> Handle(GetMyUserGroupsRequest request, CancellationToken cancellationToken) {
         var groups = await context.UserGroupConnections.Where(c => c.UserId == request.UserId)
             .Select(u => u.UserGroup!)
             .Select(UserGroupMappings.UserGroupDtoProjection).ToListAsync(cancellationToken);
@@ -51,7 +52,7 @@ public class UserGroupHandler(GaverContext context) : IRequestHandler<GetMyUserG
         };
     }
 
-    public async Task Handle(UpdateUserGroupRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(UpdateUserGroupRequest request, CancellationToken cancellationToken) {
         var userGroup = await context.UserGroups.Include(ug => ug.UserGroupConnections)
                             .SingleOrDefaultAsync(c =>
                                     c.Id == request.UserGroupId &&
@@ -76,5 +77,6 @@ public class UserGroupHandler(GaverContext context) : IRequestHandler<GetMyUserG
         }
 
         await context.SaveChangesAsync(cancellationToken);
+        return Unit.Value;
     }
 }

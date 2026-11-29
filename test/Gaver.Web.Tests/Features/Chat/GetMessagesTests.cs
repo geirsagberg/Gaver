@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
-using FluentAssertions;
+using AwesomeAssertions;
 using Gaver.Data.Entities;
 using Gaver.TestUtils;
 using Gaver.Web.Features.Chat;

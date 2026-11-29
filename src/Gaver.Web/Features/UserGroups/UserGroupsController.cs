@@ -1,18 +1,18 @@
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gaver.Web.Features.UserGroups;
 
 public class UserGroupsController(IMediator mediator) : GaverControllerBase {
     [HttpGet]
-    public Task<UserGroupsDto> GetMyUserGroups() => mediator.Send(new GetMyUserGroupsRequest());
+    public ValueTask<UserGroupsDto> GetMyUserGroups() => mediator.Send(new GetMyUserGroupsRequest());
 
     [HttpPost]
-    public Task<UserGroupDto> CreateUserGroup(CreateUserGroupRequest request) => mediator.Send(request);
+    public ValueTask<UserGroupDto> CreateUserGroup(CreateUserGroupRequest request) => mediator.Send(request);
 
     [HttpPatch("{userGroupId:int}")]
-    public Task UpdateUserGroup(UpdateUserGroupRequest request) => mediator.Send(request);
+    public async Task UpdateUserGroup(UpdateUserGroupRequest request) => await mediator.Send(request);
 
     [HttpDelete("{userGroupId:int}")]
-    public Task DeleteUserGroup(DeleteUserGroupRequest request) => mediator.Send(request);
+    public async Task DeleteUserGroup(DeleteUserGroupRequest request) => await mediator.Send(request);
 }

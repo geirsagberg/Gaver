@@ -1,7 +1,7 @@
 import { Box, Button } from '@mui/material'
 import Color from 'color'
 import { map, size } from 'lodash-es'
-import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd'
+import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd'
 import Loading from '~/components/Loading'
 import { useActions, useAppState } from '~/overmind'
 import { pageWidth } from '~/theme'

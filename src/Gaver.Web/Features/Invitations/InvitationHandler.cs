@@ -3,14 +3,14 @@ using Gaver.Common.Extensions;
 using Gaver.Data;
 using Gaver.Data.Entities;
 using Gaver.Web.Features.Users;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gaver.Web.Features.Invitations;
 
 public class InvitationHandler(GaverContext context) : IRequestHandler<GetInvitationStatusRequest, InvitationStatusDto>,
     IRequestHandler<AcceptInvitationRequest, UserDto> {
-    public async Task<UserDto> Handle(AcceptInvitationRequest request,
+    public async ValueTask<UserDto> Handle(AcceptInvitationRequest request,
         CancellationToken cancellationToken = default) {
         var userId = request.UserId;
         var invitationToken = await CheckInvitationStatus(request.Token, userId);
@@ -45,7 +45,7 @@ public class InvitationHandler(GaverContext context) : IRequestHandler<GetInvita
         return friend;
     }
 
-    public async Task<InvitationStatusDto> Handle(GetInvitationStatusRequest request,
+    public async ValueTask<InvitationStatusDto> Handle(GetInvitationStatusRequest request,
         CancellationToken cancellationToken = default) {
         try {
             await CheckInvitationStatus(request.Token, request.UserId);

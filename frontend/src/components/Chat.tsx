@@ -56,7 +56,7 @@ const ChatView = () => {
           }}>
           <TextField
             placeholder="Skriv en melding..."
-            inputProps={{ maxLength: 500 }}
+            slotProps={{ htmlInput: { maxLength: 500 } }}
             fullWidth
             sx={{ padding: '0.5rem' }}
             value={message}

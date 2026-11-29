@@ -2,12 +2,12 @@ using Flurl;
 using Gaver.Data;
 using Gaver.Data.Entities;
 using Gaver.Web.Features.Utils;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.MyList;
 
 public class WishMailer(IHostUrlAccessor hostUrlAccessor, GaverContext gaverContext) : IRequestHandler<ShareListRequest, ShareListResponse> {
-    public async Task<ShareListResponse> Handle(ShareListRequest message, CancellationToken cancellationToken) {
+    public async ValueTask<ShareListResponse> Handle(ShareListRequest message, CancellationToken cancellationToken) {
         var wishListId = gaverContext.WishLists.Where(wl => wl.UserId == message.UserId).Select(wl => wl.Id).Single();
 
         // Create a new invitation token that can be used by multiple people

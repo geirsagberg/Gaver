@@ -7,7 +7,7 @@ using Gaver.Web.Contracts;
 using Gaver.Web.Extensions;
 using Gaver.Web.Features.Mail;
 using Gaver.Web.Features.Utils;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gaver.Web.Features.MyList;
@@ -18,7 +18,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
     IRequestHandler<AddWishRequest, WishDto>,
     IRequestHandler<DeleteWishRequest, DeleteWishResponse>,
     IRequestHandler<ResetListRequest> {
-    public async Task<WishDto> Handle(AddWishRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<WishDto> Handle(AddWishRequest request, CancellationToken cancellationToken) {
         var wishList = context.WishLists.Single(wl => wl.UserId == request.UserId);
         var wish = new Wish {
             Title = request.Title,
@@ -38,7 +38,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
         return MyListMappings.ToWishDto(wish);
     }
 
-    public async Task<DeleteWishResponse> Handle(DeleteWishRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<DeleteWishResponse> Handle(DeleteWishRequest request, CancellationToken cancellationToken) {
         var wish = await context.Set<Wish>().Include(w => w.WishList).ThenInclude(wishList => wishList!.Wishes)
             .SingleAsync(w => w.Id == request.WishId, cancellationToken);
 
@@ -56,7 +56,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
         };
     }
 
-    public async Task<MyListDto> Handle(GetMyListRequest request, CancellationToken cancellationToken = default) {
+    public async ValueTask<MyListDto> Handle(GetMyListRequest request, CancellationToken cancellationToken = default) {
         var model = await context.Set<WishList>()
             .Where(wl => wl.UserId == request.UserId)
             .Select(MyListMappings.MyListDtoProjection)
@@ -69,7 +69,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
         return model;
     }
 
-    public async Task Handle(ResetListRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(ResetListRequest request, CancellationToken cancellationToken) {
         var wishList = await GetUserWishListWithWishes(request, cancellationToken);
         var user = await GetUserWithFriends(request, cancellationToken);
         wishList.Wishes = wishList.Wishes.Where(w => request.KeepWishes.Contains(w.Id)).ToHashSet();
@@ -88,9 +88,10 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
             Subject = $"{user.Name} har oppdatert ønskelisten sin!"
         };
         await mailSender.SendAsync(mail, cancellationToken);
+        return Unit.Value;
     }
 
-    public async Task Handle(SetWishesOrderRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(SetWishesOrderRequest request, CancellationToken cancellationToken) {
         var wishList = await GetUserWishListWithWishes(request, cancellationToken);
         var wishIds = await context.Set<Wish>().Where(w => w.WishListId == wishList.Id).Select(w => w.Id)
             .ToListAsync(cancellationToken);
@@ -101,9 +102,10 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
         wishList.WishesOrder = request.WishesOrder;
         await context.SaveChangesAsync(cancellationToken);
         await clientNotifier.RefreshListAsync(wishList.Id);
+        return Unit.Value;
     }
 
-    public async Task Handle(UpdateWishRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(UpdateWishRequest request, CancellationToken cancellationToken) {
         var wish = await context.GetOrDieAsync<Wish>(request.WishId);
 
         if (request.Title != null) {
@@ -116,6 +118,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
 
         await context.SaveChangesAsync(cancellationToken);
         await clientNotifier.RefreshListAsync(wish.WishListId);
+        return Unit.Value;
     }
 
     private async Task<WishList> GetUserWishListWithWishes(IAuthenticatedRequest request, CancellationToken cancellationToken) =>

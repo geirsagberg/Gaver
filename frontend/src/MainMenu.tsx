@@ -154,18 +154,12 @@ export const MainMenu = () => {
   return (
     <ThemeProvider theme={darkTheme}>
       <SwipeableDrawer
-        SwipeAreaProps={{
-          sx: {
-            marginTop: 56,
-          },
-        }}
-        open={isMenuShowing}
+                open={isMenuShowing}
         onOpen={showMenu}
         onClose={hideMenu}
-        PaperProps={{
-          sx: (theme) => ({
-            background: theme.palette.primary.dark,
-          }),
+        slotProps={{
+          swipeArea: { sx: { marginTop: 56 } },
+          paper: { sx: (theme) => ({ background: theme.palette.primary.dark }) },
         }}>
         <List
           sx={{

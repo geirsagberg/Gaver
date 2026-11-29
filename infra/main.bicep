@@ -33,7 +33,7 @@ var appSettings = [
 ]
 
 var siteConfig = {
-  linuxFxVersion: 'DOTNETCORE|10.0'
+  linuxFxVersion: 'DOTNET|11'
   appCommandLine: 'dotnet Gaver.Web.dll'
   alwaysOn: true
   healthCheckPath: '/health'

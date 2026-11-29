@@ -49,12 +49,10 @@ const commonThemeOptions: ThemeOptions = {
         },
         paper: {
           margin: '0 1rem',
+          maxHeight: '100%',
         },
         paperFullWidth: {
           width: `calc(100% - 2rem)`,
-        },
-        paperScrollPaper: {
-          maxHeight: '100%',
         },
       },
     },

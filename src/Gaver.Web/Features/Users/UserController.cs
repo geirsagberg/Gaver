@@ -1,15 +1,15 @@
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gaver.Web.Features.Users;
 
 public class UserController(IMediator mediator) : GaverControllerBase {
     [HttpGet]
-    public Task<CurrentUserDto> GetUserInfo() => mediator.Send(new GetUserInfoRequest());
+    public ValueTask<CurrentUserDto> GetUserInfo() => mediator.Send(new GetUserInfoRequest());
 
     [HttpGet("/api/Friends")]
-    public Task<List<UserDto>> GetFriends() => mediator.Send(new GetFriendsRequest());
+    public ValueTask<List<UserDto>> GetFriends() => mediator.Send(new GetFriendsRequest());
 
     [HttpPost]
-    public Task UpdateUserInfo() => mediator.Send(new UpdateUserInfoRequest());
+    public async Task UpdateUserInfo() => await mediator.Send(new UpdateUserInfoRequest());
 }

@@ -6,7 +6,7 @@ using Gaver.Data.Exceptions;
 using Gaver.Web.Contracts;
 using Gaver.Web.Features.SharedList.Requests;
 using Gaver.Web.Features.Users;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gaver.Web.Features.SharedList;
@@ -15,7 +15,7 @@ public class SharedListHandler(GaverContext context, IClientNotifier clientNotif
     IRequestHandler<SetBoughtRequest, SharedWishDto>,
     IRequestHandler<GetSharedListRequest, SharedListDto>,
     IRequestHandler<CheckSharedListAccessRequest, ListAccessStatus> {
-    public async Task<ListAccessStatus> Handle(CheckSharedListAccessRequest request,
+    public async ValueTask<ListAccessStatus> Handle(CheckSharedListAccessRequest request,
         CancellationToken cancellationToken = default) {
         var wishListOwnerId = await context.WishLists.Where(wl => wl.Id == request.WishListId)
             .Select(wl => wl.UserId)
@@ -35,7 +35,7 @@ public class SharedListHandler(GaverContext context, IClientNotifier clientNotif
         return ListAccessStatus.NotInvited;
     }
 
-    public async Task<SharedListDto> Handle(GetSharedListRequest message,
+    public async ValueTask<SharedListDto> Handle(GetSharedListRequest message,
         CancellationToken cancellationToken = default) {
         var results = await context.Set<WishList>()
             .Where(wl => wl.Id == message.WishListId)
@@ -58,7 +58,7 @@ public class SharedListHandler(GaverContext context, IClientNotifier clientNotif
         return model;
     }
 
-    public async Task<SharedWishDto> Handle(SetBoughtRequest message, CancellationToken cancellationToken) {
+    public async ValueTask<SharedWishDto> Handle(SetBoughtRequest message, CancellationToken cancellationToken) {
         var wish = GetWish(message.WishId, message.WishListId);
         var userId = message.UserId;
         if (wish.BoughtByUserId != null && wish.BoughtByUserId != userId) {

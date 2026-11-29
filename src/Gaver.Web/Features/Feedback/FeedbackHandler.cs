@@ -3,12 +3,12 @@ using Gaver.Data.Entities;
 using Gaver.Web.Contracts;
 using Gaver.Web.Features.Mail;
 using Gaver.Web.Options;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Feedback;
 
 public class FeedbackHandler(IMailSender mailSender, MailOptions mailOptions, GaverContext context) : IRequestHandler<SubmitFeedbackRequest> {
-    public async Task Handle(SubmitFeedbackRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(SubmitFeedbackRequest request, CancellationToken cancellationToken) {
         var content = request.Message;
 
         if (!request.Anonymous) {
@@ -23,5 +23,6 @@ public class FeedbackHandler(IMailSender mailSender, MailOptions mailOptions, Ga
             Content = content
         };
         await mailSender.SendAsync(mail, cancellationToken);
+        return Unit.Value;
     }
 }
