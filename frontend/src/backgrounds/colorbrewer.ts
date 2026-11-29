@@ -1,10 +1,6 @@
-/*
- * colorbrewer.js
- *
- * Colorbrewer colors, by Cindy Brewer
- */
+// ColorBrewer palettes by Cynthia Brewer (https://colorbrewer2.org), as bundled with Trianglify.
 
-export default {
+export const colorbrewer: Record<string, string[]> = {
   YlGn: ['#ffffe5', '#f7fcb9', '#d9f0a3', '#addd8e', '#78c679', '#41ab5d', '#238443', '#006837', '#004529'],
   YlGnBu: ['#ffffd9', '#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#253494', '#081d58'],
   GnBu: ['#f7fcf0', '#e0f3db', '#ccebc5', '#a8ddb5', '#7bccc4', '#4eb3d3', '#2b8cbe', '#0868ac', '#084081'],
