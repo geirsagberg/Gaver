@@ -12,6 +12,7 @@ var appName = 'gaver-web'
 // Secrets are read from Key Vault at runtime. Each secret name uses `--` as
 // the section separator, which becomes `__` in the app setting name.
 var secretNames = [
+  'ConnectionStrings--AppConfig'
   'ConnectionStrings--GaverContext'
   'auth0--ClientSecret'
   'mail--FeedbackAddress'
