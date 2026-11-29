@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Gaver.Common.Attributes;
 using Gaver.Web.Features.Users;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Authentication;
 
 namespace Gaver.Web.MvcUtils;

@@ -51,12 +51,11 @@ const GroupDetailsDialog: FC<GroupDetailsDialogProps> = ({ group, updateGroup, o
           autoFocus
           fullWidth
           required
-          InputLabelProps={{ required: false }}
+          slotProps={{ inputLabel: { required: false }, htmlInput: { maxLength: 40 } }}
           margin="dense"
           disabled={isSavingOrLoading}
           value={name}
           onChange={(e) => updateGroup({ name: e.target.value })}
-          inputProps={{ maxLength: 40 }}
         />
         <Typography variant="subtitle1" style={{ marginTop: '1rem' }}>
           Medlemmer:

@@ -29,14 +29,26 @@ export default class AuthService {
     const returnUrl = location.pathname.includes('callback')
       ? '/'
       : location.pathname + location.search + location.hash
+    if ((await loadSettings())?.fake) {
+      const name = prompt('Logg inn som', 'Test')
+      if (name) {
+        this.saveAccessToken(name, 60 * 60 * 24 * 365)
+        location.assign(returnUrl)
+      }
+      return
+    }
     const auth = await this.getAuth()
     auth.authorize({ state: returnUrl, prompt: 'none' })
   }
 
   static async logout() {
-    const auth = await this.getAuth()
     localStorage.removeItem(AccessTokenKey)
     localStorage.removeItem(ExpiresAtKey)
+    if ((await loadSettings())?.fake) {
+      location.assign('/')
+      return
+    }
+    const auth = await this.getAuth()
     auth.logout({ returnTo: location.origin })
   }
 

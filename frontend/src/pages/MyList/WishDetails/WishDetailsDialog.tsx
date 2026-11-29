@@ -34,11 +34,10 @@ const WishDetailsDialog: FC<Props> = ({ wish, onCancel, onSave, updateWish, onDe
             autoFocus
             fullWidth
             required
-            InputLabelProps={{ required: false }}
+            slotProps={{ inputLabel: { required: false }, htmlInput: { maxLength: 255 } }}
             value={wish.title}
             margin="dense"
             disabled={isSavingOrLoading}
-            inputProps={{ maxLength: 255 }}
           />
           <TextField
             label="Link (valgfritt)"
@@ -48,7 +47,7 @@ const WishDetailsDialog: FC<Props> = ({ wish, onCancel, onSave, updateWish, onDe
             onChange={(event) => updateWish({ url: event.target.value })}
             value={wish.url || ''}
             disabled={isSavingOrLoading}
-            inputProps={{ maxLength: 255 }}
+            slotProps={{ htmlInput: { maxLength: 255 } }}
           />
           {features?.wishOptions && (
             <Button disabled={isSavingOrLoading} variant="contained" color="inherit">

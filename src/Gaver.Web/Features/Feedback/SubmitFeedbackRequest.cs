@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Gaver.Web.Contracts;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Feedback;
 

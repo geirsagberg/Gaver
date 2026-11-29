@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using Gaver.Web.Contracts;
 using Gaver.Web.Features.Users;
 using HybridModelBinding;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Invitations;
 

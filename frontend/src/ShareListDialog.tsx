@@ -35,8 +35,8 @@ export const ShareListDialog = () => {
               fullWidth
               value={shareUrl}
               margin="normal"
-              InputProps={{
-                readOnly: true,
+              slotProps={{
+                input: { readOnly: true },
               }}
               onClick={(e) => {
                 // Use currentTarget to ensure we get the TextField's input element

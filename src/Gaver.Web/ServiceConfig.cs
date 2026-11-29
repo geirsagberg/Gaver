@@ -3,14 +3,17 @@ using Gaver.Common;
 using Gaver.Common.Attributes;
 using Gaver.Common.Extensions;
 using Gaver.Data;
+using Gaver.Web.Contracts;
 using Gaver.Web.CrossCutting;
 using Gaver.Web.Exceptions;
+using Gaver.Web.Features.Fakes;
+using Gaver.Web.Features.Users;
 using Gaver.Web.Filters;
 using Gaver.Web.MvcUtils;
 using Gaver.Web.Options;
 using Hellang.Middleware.ProblemDetails;
-using MediatR;
-using MediatR.Pipeline;
+using Microsoft.AspNetCore.Authentication;
+using Mediator;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -21,7 +24,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Scrutor;
 using ProblemDetailsFactory = Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory;
 
@@ -35,7 +38,15 @@ public static class ServiceConfig {
         var environment = builder.Environment;
         services.ScanAssemblies();
 
-        services.AddCustomAuth(config);
+        if (config.UseFakes()) {
+            if (!environment.IsDevelopment()) {
+                throw new InvalidOperationException("Fakes can only be used in Development.");
+            }
+
+            services.AddFakes();
+        } else {
+            services.AddCustomAuth(config);
+        }
 
         services.AddCustomMvc();
         services.AddCustomSwagger(config);
@@ -46,17 +57,18 @@ public static class ServiceConfig {
 
         services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         services.AddSignalR();
-        services.AddMediatR(cfg => {
-            cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+        services.AddMediator(options => {
+            options.ServiceLifetime = ServiceLifetime.Scoped;
+            options.Assemblies = [typeof(Program)];
+            options.PipelineBehaviors = [
+                typeof(AuthenticationPreProcessor<,>),
+                typeof(SharedListRequestPreProcessor<,>),
+                typeof(MyWishRequestPreProcessor<,>)
+            ];
         });
         ProblemDetailsExtensions.AddProblemDetails(services);
         services.AddValidationProblemDetails();
         services.AddSingleton<ProblemDetailsFactory, CustomProblemDetailsFactory>();
-
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(RequestPreProcessorBehavior<,>));
-        services.AddTransient(typeof(IRequestPreProcessor<>), typeof(AuthenticationPreProcessor<>));
-        services.AddScoped(typeof(IRequestPreProcessor<>), typeof(SharedListRequestPreProcessor<>));
-        services.AddScoped(typeof(IRequestPreProcessor<>), typeof(MyWishRequestPreProcessor<>));
 
         ConfigureOptions(services, config);
 
@@ -114,6 +126,19 @@ public static class ServiceConfig {
                 };
             });
         services.AddAuthorization();
+    }
+
+    public static bool UseFakes(this IConfiguration configuration) => configuration.GetValue<bool>("Fakes");
+
+    /// <summary>
+    /// Replaces Auth0 and mail with local fakes, so the app runs without accounts or secrets.
+    /// </summary>
+    private static void AddFakes(this IServiceCollection services) {
+        services.AddAuthentication(FakeAuthenticationHandler.SchemeName)
+            .AddScheme<AuthenticationSchemeOptions, FakeAuthenticationHandler>(FakeAuthenticationHandler.SchemeName, null);
+        services.AddAuthorization();
+        services.AddScoped<IUserInfoClient, FakeUserInfoClient>();
+        services.AddScoped<IMailSender, FakeMailSender>();
     }
 
     private static T GetOrDie<T>(this IConfiguration configuration, string key) {

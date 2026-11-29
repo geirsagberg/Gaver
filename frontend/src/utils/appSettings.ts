@@ -7,6 +7,7 @@ export interface IAppSettings {
   audience: string
   clientId: string
   domain: string
+  fake: boolean
 }
 
 let settings: Promise<IAppSettings> | undefined

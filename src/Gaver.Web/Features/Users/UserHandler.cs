@@ -1,22 +1,20 @@
 using System.Net;
-using Flurl.Http;
 using Gaver.Common.Exceptions;
 using Gaver.Data;
 using Gaver.Data.Entities;
 using Gaver.Web.Exceptions;
-using Gaver.Web.Options;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gaver.Web.Features.Users;
 
 public class UserHandler(
     GaverContext context,
-    Auth0Settings auth0Settings,
+    IUserInfoClient userInfoClient,
     IHttpContextAccessor httpContextAccessor) : IRequestHandler<GetUserInfoRequest, CurrentUserDto>,
     IRequestHandler<UpdateUserInfoRequest>,
     IRequestHandler<GetOrCreateUserRequest, User> {
-    public async Task<User> Handle(GetOrCreateUserRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<User> Handle(GetOrCreateUserRequest request, CancellationToken cancellationToken) {
         var user = await context.Set<User>().SingleOrDefaultAsync(u => u.PrimaryIdentityId == request.PrimaryIdentityId, cancellationToken);
 
         if (user == null) {
@@ -35,7 +33,7 @@ public class UserHandler(
         return user;
     }
 
-    public async Task<CurrentUserDto> Handle(GetUserInfoRequest request, CancellationToken token) {
+    public async ValueTask<CurrentUserDto> Handle(GetUserInfoRequest request, CancellationToken token) {
         var userModel = await context.Users.Where(u => u.Id == request.UserId)
             .Select(UserMappings.CurrentUserDtoProjection).SingleOrDefaultAsync(token);
 
@@ -46,7 +44,7 @@ public class UserHandler(
         return userModel;
     }
 
-    public async Task Handle(UpdateUserInfoRequest request, CancellationToken cancellationToken) {
+    public async ValueTask<Unit> Handle(UpdateUserInfoRequest request, CancellationToken cancellationToken) {
         var userInfo = await GetUserInfo(cancellationToken);
 
         var user = await context.GetOrDieAsync<User>(request.UserId);
@@ -56,6 +54,7 @@ public class UserHandler(
         user.PictureUrl = userInfo.Picture;
 
         await context.SaveChangesAsync(cancellationToken);
+        return Unit.Value;
     }
 
     private async Task<UserInfo> GetUserInfo(CancellationToken token) {
@@ -65,22 +64,12 @@ public class UserHandler(
         }
 
         var accessToken = httpContextItems["access_token"]?.ToString() ?? throw new FriendlyException("access_token not found");
-        var userInfo = await $"https://{auth0Settings.Domain}/userinfo"
-            .WithOAuthBearerToken(accessToken)
-            .GetJsonAsync<UserInfo>();
-        return userInfo;
+        return await userInfoClient.GetUserInfoAsync(accessToken, token);
     }
 
     public async Task<int?> GetUserIdOrNullAsync(string providerId) {
         var userId = await context.Users.Where(u => u.PrimaryIdentityId == providerId).Select(u => u.Id)
             .SingleOrDefaultAsync();
         return userId == 0 ? null : userId;
-    }
-
-    public class UserInfo {
-        public string? Email { get; set; }
-        public string? Picture { get; set; }
-        public string? Nickname { get; set; }
-        public string? Name { get; set; }
     }
 }

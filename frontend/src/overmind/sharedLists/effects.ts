@@ -22,11 +22,16 @@ export const subscribeList = async (
     })
     .configureLogging(isDevelopment ? LogLevel.Debug : LogLevel.Warning)
     .build()
-  hubConnection.on('refresh', onRefresh)
+  // Handlers must not return a value, or SignalR sends it to the server as a result.
+  hubConnection.on('refresh', () => {
+    onRefresh()
+  })
   hubConnection.on('updateUsers', (users: UserDto[]) => {
     onUpdateUsers(keyBy(users, (u) => u.id))
   })
-  hubConnection.on('messageAdded', onMessageAdded)
+  hubConnection.on('messageAdded', (message: ChatMessageDto) => {
+    onMessageAdded(message)
+  })
   const reconnect = async () => {
     try {
       await hubConnection.start()

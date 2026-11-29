@@ -1,5 +1,5 @@
 using Gaver.Web.Contracts;
-using MediatR;
+using Mediator;
 
 namespace Gaver.Web.Features.Users;
 

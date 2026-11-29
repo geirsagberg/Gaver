@@ -1,4 +1,4 @@
-using FluentAssertions;
+using AwesomeAssertions;
 using Gaver.Data.Entities;
 using Gaver.Web.Features.UserGroups;
 using Xunit;

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
-using FluentAssertions;
+using AwesomeAssertions;
 using Gaver.Data.Entities;
 using Gaver.Web.Features.MyList;
 using Gaver.Web.Tests.Extensions;

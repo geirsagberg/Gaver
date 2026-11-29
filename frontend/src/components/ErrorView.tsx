@@ -33,7 +33,7 @@ const ErrorView = ({ children, onBackClicked }: Props) => {
           }}>
           sentiment_very_dissatisfied
         </Icon>
-        <Typography m="1rem">{children}</Typography>
+        <Typography sx={{ m: "1rem" }}>{children}</Typography>
         <Button href="/" color="primary" variant="contained" onClick={onBackClicked}>
           Tilbake
         </Button>

@@ -1,15 +1,12 @@
 using Gaver.Web.Contracts;
-using MediatR.Pipeline;
+using Mediator;
 
 namespace Gaver.Web.CrossCutting;
 
-public class SharedListRequestPreProcessor<TRequest>(IAccessChecker accessChecker) : IRequestPreProcessor<TRequest> where TRequest : notnull {
-    public async Task Process(TRequest request, CancellationToken cancellationToken) {
-        if (request is ISharedListRequest sharedListRequest) {
-            await accessChecker.CheckWishListAccess(sharedListRequest.WishListId, sharedListRequest.UserId,
-                cancellationToken);
-            await accessChecker.CheckNotOwner(sharedListRequest.WishListId, sharedListRequest.UserId,
-                cancellationToken);
-        }
+public class SharedListRequestPreProcessor<TMessage, TResponse>(IAccessChecker accessChecker) : MessagePreProcessor<TMessage, TResponse>
+    where TMessage : IMessage, ISharedListRequest {
+    protected override async ValueTask Handle(TMessage message, CancellationToken cancellationToken) {
+        await accessChecker.CheckWishListAccess(message.WishListId, message.UserId, cancellationToken);
+        await accessChecker.CheckNotOwner(message.WishListId, message.UserId, cancellationToken);
     }
 }

@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using FluentAssertions;
+using AwesomeAssertions;
 using Gaver.Common.Exceptions;
 using Gaver.Data.Entities;
 using Gaver.TestUtils;
@@ -13,16 +13,16 @@ namespace Gaver.Web.Tests.Features.Invitations;
 
 public class InvitationHandlerTests : DbTestBase<InvitationHandler> {
     [Fact]
-    public void Cannot_accept_invitation_to_own_list() {
+    public async Task Cannot_accept_invitation_to_own_list() {
         var token = Guid.NewGuid();
         var user = SetupUserWithInvitation(token);
 
-        Func<Task> action = () => TestSubject.Handle(new AcceptInvitationRequest {
+        Func<Task> action = async () => await TestSubject.Handle(new AcceptInvitationRequest {
             Token = token,
             UserId = user.Id
         });
 
-        action.Should().ThrowAsync<FriendlyException>()
+        await action.Should().ThrowAsync<FriendlyException>()
             .WithMessage("Du kan ikke godta en invitasjon til din egen liste.");
     }
 

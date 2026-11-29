@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { resolve } from 'path'
+import { resolve } from 'node:path'
 import license from 'rollup-plugin-license'
 import { defineConfig } from 'vite'
 
@@ -9,14 +9,14 @@ export default defineConfig({
     react(),
     license({
       thirdParty: {
-        output: resolve(__dirname, 'src/Gaver.Web/wwwroot/licenses.txt'),
+        output: resolve(import.meta.dirname, 'src/Gaver.Web/wwwroot/licenses.txt'),
       },
     }),
   ],
   root: 'frontend',
   resolve: {
     alias: {
-      '~': resolve(__dirname, 'frontend/src'),
+      '~': resolve(import.meta.dirname, 'frontend/src'),
     },
   },
   server: {
@@ -32,10 +32,10 @@ export default defineConfig({
     outDir: '../src/Gaver.Web/wwwroot',
     emptyOutDir: true,
     assetsInlineLimit: 0,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          mui: ['@mui/material', '@emotion/react', '@emotion/styled'],
+        codeSplitting: {
+          groups: [{ name: 'mui', test: /node_modules[\\/](@mui|@emotion)[\\/]/ }],
         },
       },
     },
