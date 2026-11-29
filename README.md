@@ -19,6 +19,6 @@ Apply changes with a deployment stack:
 
     az stack group create --name gaver-web --resource-group gaver \
       --template-file infra/main.bicep \
-      --action-on-unmanage detachAll --deny-settings-mode none
+      --action-on-unmanage detachAll --deny-settings-mode none --yes
 
 CI deploys each push to `develop` to the `staging` slot, then swaps it into production after approval.
