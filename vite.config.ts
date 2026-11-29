@@ -1,10 +1,18 @@
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
+import license from 'rollup-plugin-license'
 import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    license({
+      thirdParty: {
+        output: resolve(__dirname, 'src/Gaver.Web/wwwroot/licenses.txt'),
+      },
+    }),
+  ],
   root: 'frontend',
   resolve: {
     alias: {
