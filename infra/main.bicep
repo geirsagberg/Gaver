@@ -1,14 +1,15 @@
-// Web hosting for Gaver: a Linux plan, the app with a staging slot, and a
-// managed certificate for the custom domain. The database, Key Vault and
-// other stateful resources live outside this stack and are only referenced.
+// Web hosting for Gaver: a Linux plan, the app with a staging slot, a
+// managed certificate for the custom domain, and email through Azure
+// Communication Services. The database, Key Vault and other stateful
+// resources live outside this stack and are only referenced.
 
 @description('Custom domain to bind. Set to an empty string until the domain points at this app.')
 param customDomain string = 'gaver.sagberg.net'
 
 param location string = resourceGroup().location
 
-@description('Azure Communication Services resource that sends mail. It and its email domain are managed outside this stack.')
-param communicationServiceName string = 'gaver-mail'
+@description('Connects the mail domain to Communication Services. Azure only allows it once the domain is verified, so the first deploy leaves it off.')
+param linkMailDomain bool = false
 
 var appName = 'gaver-web'
 
@@ -60,8 +61,42 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: 'gaver'
 }
 
-resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
-  name: communicationServiceName
+resource emailService 'Microsoft.Communication/emailServices@2023-04-01' = {
+  name: 'gaver-email'
+  location: 'global'
+  properties: {
+    dataLocation: 'Europe'
+  }
+}
+
+// The DNS records this domain needs are in the mailDnsRecords output.
+resource mailDomain 'Microsoft.Communication/emailServices/domains@2023-04-01' = {
+  parent: emailService
+  name: 'sagberg.net'
+  location: 'global'
+  properties: {
+    domainManagement: 'CustomerManaged'
+    userEngagementTracking: 'Disabled'
+  }
+}
+
+resource noReplySender 'Microsoft.Communication/emailServices/domains/senderUsernames@2023-04-01' = if (linkMailDomain) {
+  parent: mailDomain
+  name: 'noreply'
+  properties: {
+    username: 'noreply'
+    displayName: 'Gaver'
+  }
+}
+
+// Must be in the same data location as the email service.
+resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' = {
+  name: 'gaver-mail'
+  location: 'global'
+  properties: {
+    dataLocation: 'Europe'
+    linkedDomains: linkMailDomain ? [mailDomain.id] : []
+  }
 }
 
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
@@ -190,3 +225,5 @@ module tls 'tls.bicep' = if (!empty(customDomain)) {
     thumbprint: certificate!.properties.thumbprint
   }
 }
+
+output mailDnsRecords object = mailDomain.properties.verificationRecords
