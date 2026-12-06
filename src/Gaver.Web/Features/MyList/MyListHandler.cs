@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gaver.Web.Features.MyList;
 
-public class MyListHandler(GaverContext context, IClientNotifier clientNotifier, IMailSender mailSender, IHostUrlAccessor hostUrlAccessor) : IRequestHandler<UpdateWishRequest>,
+public class MyListHandler(GaverContext context, IClientNotifier clientNotifier, IMailSender mailSender, IHostUrlAccessor hostUrlAccessor, IAccessChecker accessChecker) : IRequestHandler<UpdateWishRequest>,
     IRequestHandler<GetMyListRequest, MyListDto>,
     IRequestHandler<SetWishesOrderRequest>,
     IRequestHandler<AddWishRequest, WishDto>,
@@ -71,7 +71,7 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
 
     public async ValueTask<Unit> Handle(ResetListRequest request, CancellationToken cancellationToken) {
         var wishList = await GetUserWishListWithWishes(request, cancellationToken);
-        var user = await GetUserWithFriends(request, cancellationToken);
+        var user = await context.Users.SingleAsync(u => u.Id == request.UserId, cancellationToken);
         wishList.Wishes = wishList.Wishes.Where(w => request.KeepWishes.Contains(w.Id)).ToHashSet();
         wishList.WishesOrder = wishList.WishesOrder.IsNullOrEmpty()
             ? wishList.Wishes.Select(w => w.Id).ToArray()
@@ -80,10 +80,10 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
         await clientNotifier.RefreshListAsync(wishList.Id);
 
         var mail = new MailModel {
-            To = user.Friends.Select(f => f.Email).ToList(),
+            To = await GetEmailsOfUsersWithAccess(wishList.Id, cancellationToken),
             Content = $@"<h1>{user.Name} har oppdatert ønskelisten sin!</h1>
 <p>Hvis du har tidligere krysset av for at du har kjøpt noe, må du krysse av på nytt :)</p>
-<p><a href='{Url.Combine(hostUrlAccessor.GetHostUrl(), "sharedlists", wishList.Id.ToString())}'>Klikk her for å åpne listen.</a></p>
+<p><a href='{Url.Combine(hostUrlAccessor.GetHostUrl(), "list", wishList.Id.ToString())}'>Klikk her for å åpne listen.</a></p>
 ",
             Subject = $"{user.Name} har oppdatert ønskelisten sin!"
         };
@@ -126,5 +126,9 @@ public class MyListHandler(GaverContext context, IClientNotifier clientNotifier,
             .Include(w => w.Wishes)
             .SingleAsync(wl => wl.UserId == request.UserId, cancellationToken);
 
-    private async Task<User> GetUserWithFriends(ResetListRequest request, CancellationToken cancellationToken) => await context.Users.Include(u => u.Friends).SingleAsync(u => u.Id == request.UserId, cancellationToken);
+    /// <summary>Friends and group members, who can all see the list.</summary>
+    private async Task<List<string>> GetEmailsOfUsersWithAccess(int wishListId, CancellationToken cancellationToken) {
+        var userIds = await accessChecker.GetUserIdsWithAccess(wishListId, cancellationToken);
+        return await context.Users.Where(u => userIds.Contains(u.Id)).Select(u => u.Email).ToListAsync(cancellationToken);
+    }
 }
