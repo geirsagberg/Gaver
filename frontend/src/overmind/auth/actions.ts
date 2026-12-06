@@ -19,6 +19,8 @@ export const checkSession = ({
   actions: {
     friends: { loadFriends },
     userGroups: { loadUserGroups },
+    chat: { onMessageAdded },
+    sharedLists: { onRefresh, onUpdateUsers, onReconnected },
   },
 }: Context) =>
   tryOrNotify(async () => {
@@ -30,6 +32,7 @@ export const checkSession = ({
         state.auth.user = await effects.api.getUserInfo()
         state.auth.isLoggedIn = true
         await Promise.all([loadFriends(), loadUserGroups()])
+        effects.sharedLists.connectHub({ onRefresh, onUpdateUsers, onMessageAdded, onReconnected })
       } finally {
         state.auth.isLoggingIn = false
       }

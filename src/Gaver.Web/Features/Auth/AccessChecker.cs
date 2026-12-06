@@ -25,6 +25,16 @@ public class AccessChecker(GaverContext context) : IAccessChecker {
                                                         c.Users.Any(c2 => c2.Id == userId))), cancellationToken);
     }
 
+    public async Task<List<int>> GetUserIdsWithAccess(int wishListId, CancellationToken cancellationToken = default) {
+        var owner = context.WishLists.Where(wl => wl.Id == wishListId).Select(wl => wl.User!);
+        var friendIds = owner.SelectMany(u => u.Friends).Select(f => f.Id);
+        var groupMemberIds = owner.SelectMany(u => u.Groups).SelectMany(g => g.Users).Select(u => u.Id);
+        var ownerId = await owner.Select(u => u.Id).SingleAsync(cancellationToken);
+        var userIds = await friendIds.Union(groupMemberIds).ToListAsync(cancellationToken);
+        userIds.Remove(ownerId);
+        return userIds;
+    }
+
     public async Task CheckNotOwner(int wishListId, int userId, CancellationToken cancellationToken = default) {
         if (await context.Set<WishList>()
                 .AnyAsync(wl => wl.Id == wishListId && wl.UserId == userId, cancellationToken)) {

@@ -9,4 +9,7 @@ public class ChatController(IMediator mediator) : GaverControllerBase {
 
     [HttpGet("{wishListId:int}")]
     public ValueTask<ChatDto> GetMessages(GetMessagesRequest request) => mediator.Send(request);
+
+    [HttpPost("{wishListId:int}/Read")]
+    public async Task MarkRead(MarkChatReadRequest request) => await mediator.Send(request);
 }

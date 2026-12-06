@@ -10,7 +10,6 @@ export const Actions = () => {
     },
     actions: {
       myList: { startSharingList, toggleDeleting },
-      chat: { toggleChat },
     },
   } = useOvermind()
   switch (currentPage) {
@@ -22,14 +21,6 @@ export const Actions = () => {
           </IconButton>
           <IconButton color="inherit" onClick={startSharingList} size="large">
             <Icon>share</Icon>
-          </IconButton>
-        </>
-      )
-    case 'sharedList':
-      return (
-        <>
-          <IconButton color="inherit" onClick={toggleChat} size="large">
-            <Icon>chat</Icon>
           </IconButton>
         </>
       )

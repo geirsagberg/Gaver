@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using AwesomeAssertions;
 using Gaver.Data.Entities;
 using Gaver.TestUtils;
 using Gaver.Web.Features.Auth;
@@ -28,5 +29,22 @@ public class AccessCheckerTests : DbTestBase<AccessChecker> {
         await Context.SaveChangesAsync();
 
         await TestSubject.CheckWishListAccess(bob.WishList!.Id, alice.Id);
+    }
+
+    [Fact]
+    public async Task Users_with_access_are_friends_and_group_members_but_never_the_owner() {
+        var alice = new User { Name = "Alice", PrimaryIdentityId = "alice" };
+        var bob = new User { Name = "Bob", PrimaryIdentityId = "bob" };
+        var carol = new User { Name = "Carol", PrimaryIdentityId = "carol" };
+        var dave = new User { Name = "Dave", PrimaryIdentityId = "dave" };
+        Context.AddRange(alice, bob, carol, dave);
+        Context.Add(new UserGroup { Name = "Familien", CreatedByUser = alice, Users = { alice, carol } });
+        await Context.SaveChangesAsync();
+        Context.Add(new UserFriendConnection { UserId = bob.Id, FriendId = alice.Id });
+        await Context.SaveChangesAsync();
+
+        var userIds = await TestSubject.GetUserIdsWithAccess(alice.WishList!.Id);
+
+        userIds.Should().BeEquivalentTo([bob.Id, carol.Id]);
     }
 }

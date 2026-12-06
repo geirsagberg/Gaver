@@ -22,7 +22,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://0.0.0.0:5080',
-      '/hub': 'http://0.0.0.0:5080',
+      '/hub': { target: 'http://0.0.0.0:5080', ws: true },
     },
     port: 8080,
   },

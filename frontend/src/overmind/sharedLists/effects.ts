@@ -1,45 +1,72 @@
-import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr'
+import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr'
 import { keyBy } from 'lodash-es'
 import { ChatMessageDto, UserDto } from '~/types/data'
 import { isDevelopment } from '~/utils'
 import AuthService from '~/utils/AuthService'
 
-export const subscribeList = async (
-  listId: number,
-  {
-    onRefresh,
-    onUpdateUsers,
-    onMessageAdded,
-  }: {
-    onRefresh: () => any
-    onUpdateUsers: (users: Dictionary<UserDto>) => any
-    onMessageAdded: (message: ChatMessageDto) => any
-  }
-) => {
-  const hubConnection = new HubConnectionBuilder()
+type HubHandlers = {
+  onRefresh: () => any
+  onUpdateUsers: (users: Dictionary<UserDto>) => any
+  onMessageAdded: (message: ChatMessageDto) => any
+  /** Called after a lost connection is back, so missed updates can be loaded. */
+  onReconnected: () => any
+}
+
+let connection: HubConnection | undefined
+let subscribedListId: number | undefined
+
+/**
+ * Opens the one live connection for this session in the background, and keeps it open.
+ * The server adds it to the user's own group for chat messages.
+ */
+export const connectHub = (handlers: HubHandlers) => {
+  if (connection) return
+  const hub = new HubConnectionBuilder()
     .withUrl(`${document.location.origin}/hub`, {
       accessTokenFactory: () => AuthService.loadAccessToken(),
     })
     .configureLogging(isDevelopment ? LogLevel.Debug : LogLevel.Warning)
     .build()
+  connection = hub
   // Handlers must not return a value, or SignalR sends it to the server as a result.
-  hubConnection.on('refresh', () => {
-    onRefresh()
+  hub.on('refresh', () => {
+    handlers.onRefresh()
   })
-  hubConnection.on('updateUsers', (users: UserDto[]) => {
-    onUpdateUsers(keyBy(users, (u) => u.id))
+  hub.on('updateUsers', (users: UserDto[]) => {
+    handlers.onUpdateUsers(keyBy(users, (u) => u.id))
   })
-  hubConnection.on('messageAdded', (message: ChatMessageDto) => {
-    onMessageAdded(message)
+  hub.on('messageAdded', (message: ChatMessageDto) => {
+    handlers.onMessageAdded(message)
   })
-  const reconnect = async () => {
+  let hasConnected = false
+  const start = async () => {
     try {
-      await hubConnection.start()
-    } catch (error) {
-      setTimeout(reconnect, 5000)
+      await hub.start()
+      if (subscribedListId) await hub.invoke('subscribe', subscribedListId)
+      if (hasConnected) handlers.onReconnected()
+      hasConnected = true
+    } catch {
+      setTimeout(start, 5000)
     }
   }
-  hubConnection.onclose(reconnect)
-  await hubConnection.start()
-  await hubConnection.invoke('subscribe', listId)
+  hub.onclose(start)
+  start()
+}
+
+/** Follows live changes to one shared list. Only one list is followed at a time. */
+export const subscribeList = async (listId: number) => {
+  if (subscribedListId === listId) return
+  await unsubscribeList()
+  subscribedListId = listId
+  if (connection?.state === HubConnectionState.Connected) {
+    await connection.invoke('subscribe', listId)
+  }
+}
+
+export const unsubscribeList = async () => {
+  const listId = subscribedListId
+  subscribedListId = undefined
+  if (listId && connection?.state === HubConnectionState.Connected) {
+    await connection.invoke('unsubscribe', listId)
+  }
 }

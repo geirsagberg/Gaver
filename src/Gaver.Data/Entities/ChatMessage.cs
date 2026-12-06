@@ -12,7 +12,7 @@ public class ChatMessage : IEntityWithId {
     public int UserId { get; set; }
     public int WishListId { get; set; }
 
-    [MaxLength(255)]
+    [MaxLength(500)]
     [Required]
     public string Text { get; set; } = "";
 

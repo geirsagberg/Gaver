@@ -12,8 +12,14 @@ public class GetMessagesHandler(GaverContext context) : IRequestHandler<GetMessa
             .OrderBy(cm => cm.Id)
             .Select(ChatMappings.ChatMessageProjection).ToListAsync(token);
 
+        var lastReadMessageId = await context.ChatReads
+            .Where(r => r.UserId == message.UserId && r.WishListId == message.WishListId)
+            .Select(r => r.LastReadMessageId)
+            .FirstOrDefaultAsync(token);
+
         return new ChatDto {
-            Messages = messages
+            Messages = messages,
+            LastReadMessageId = lastReadMessageId
         };
     }
 }

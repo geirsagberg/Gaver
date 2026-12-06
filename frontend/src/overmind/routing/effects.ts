@@ -17,11 +17,10 @@ export function route(route: string, ...actions: RouteCallback[]) {
 }
 export const start = pageJs.start
 export const redirect = pageJs.redirect
-export const exit = pageJs.exit
 export const enter = (callback: PageJS.Callback) => pageJs(callback)
 
 export const showStartPage = () => pageJs.show('/')
 export const showMyList = () => pageJs.show('/myList')
-export const showSharedList = (wishListId: number) =>
-  pageJs.show(`/list/${wishListId}`)
+export const showSharedList = (wishListId: number, { chat = false } = {}) =>
+  pageJs.show(`/list/${wishListId}${chat ? '/chat' : ''}`)
 export const showUserGroups = () => pageJs.show('/userGroups')
