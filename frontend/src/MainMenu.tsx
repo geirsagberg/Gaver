@@ -9,6 +9,7 @@ import {
   ListItemIcon,
   ListItemText,
   SwipeableDrawer,
+  Switch,
 } from '@mui/material'
 import { ThemeProvider } from '@mui/material/styles'
 import { map, some } from 'lodash-es'
@@ -48,6 +49,25 @@ const SharedListsMenuItem = () => {
       ))}
     </>
   ) : null
+}
+
+const NotificationsMenuItem = () => {
+  const {
+    push: { status },
+  } = useAppState()
+  const {
+    push: { enablePush, disablePush },
+  } = useActions()
+  if (status !== 'on' && status !== 'off' && status !== 'blocked') return null
+  return (
+    <ListItemButton onClick={status === 'on' ? disablePush : enablePush} disabled={status === 'blocked'}>
+      <ListItemIcon>
+        <Icon>notifications</Icon>
+      </ListItemIcon>
+      <ListItemText primary="Varsler" secondary={status === 'blocked' ? 'Blokkert i nettleseren' : undefined} />
+      <Switch edge="end" checked={status === 'on'} tabIndex={-1} />
+    </ListItemButton>
+  )
 }
 
 const LicensesMenuItem = () => (
@@ -175,6 +195,7 @@ export const MainMenu = () => {
           <SharedListsMenuItem />
           <Divider />
           <Expander />
+          <NotificationsMenuItem />
           <FeedbackMenuItem />
           <LogOutMenuItem />
           <LicensesMenuItem />

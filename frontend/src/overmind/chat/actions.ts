@@ -39,13 +39,14 @@ export const setChatOpen = ({ state: { chat, auth }, actions }: Context, open: b
   }
 }
 
-export const markRead = ({ state: { chat, routing, friends } }: Context) =>
+export const markRead = ({ state: { chat, routing, friends }, effects }: Context) =>
   tryOrNotify(async () => {
     const listId = routing.currentSharedListId
     if (!listId) return
     // Cleared even when there is nothing new to save, since another device may have read it already.
     const friend = find(friends.users, (u) => u.wishListId === listId)
     if (friend) friend.unreadCount = 0
+    effects.push.closeNotifications(listId)
     const lastId = last(chat.messages)?.id
     if (!lastId || lastId <= chat.lastReadMessageId) return
     chat.lastReadMessageId = lastId

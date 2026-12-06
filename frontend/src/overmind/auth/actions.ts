@@ -4,7 +4,9 @@ import { showError } from '~/utils/notifications'
 import { Context } from '..'
 import { RouteCallbackArgs } from '../routing/effects'
 
-export const logOut = async ({ state }: Context) => {
+export const logOut = async ({ state, actions }: Context) => {
+  // A shared browser should not get the next person's notifications.
+  await actions.push.disablePush()
   await AuthService.logout()
   state.auth = {}
 }
@@ -20,6 +22,7 @@ export const checkSession = ({
     friends: { loadFriends },
     userGroups: { loadUserGroups },
     chat: { onMessageAdded },
+    push: { loadPush },
     sharedLists: { onRefresh, onUpdateUsers, onReconnected },
   },
 }: Context) =>
@@ -33,6 +36,7 @@ export const checkSession = ({
         state.auth.isLoggedIn = true
         await Promise.all([loadFriends(), loadUserGroups()])
         effects.sharedLists.connectHub({ onRefresh, onUpdateUsers, onMessageAdded, onReconnected })
+        loadPush()
       } finally {
         state.auth.isLoggingIn = false
       }

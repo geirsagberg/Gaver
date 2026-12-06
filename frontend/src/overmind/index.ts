@@ -13,6 +13,7 @@ import chat from './chat'
 import friends from './friends'
 import invitations from './invitations'
 import myList from './myList'
+import push from './push'
 import routing from './routing'
 import sharedLists from './sharedLists'
 import { SharedList, SharedWish, User } from './sharedLists/state'
@@ -63,6 +64,7 @@ export const config = merge(
     chat,
     userGroups,
     friends,
+    push,
   }),
   {
     state,

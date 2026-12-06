@@ -15,6 +15,10 @@ export interface SharedListDto { id: number; wishes: SharedWishDto[]; users: Use
 export interface SharedWishDto { id: number; title: string; url: string; created?: string; options: WishOptionDto[]; boughtByUserId?: number; }
 export interface WishOptionDto { id: number; title: string; url: string; }
 export interface SetBoughtRequest { isBought: boolean; }
+export interface DeleteSubscriptionRequest { endpoint: string; }
+export interface PushKeyDto { publicKey: string; }
+export interface SaveSubscriptionRequest { endpoint: string; keys: SubscriptionKeys; }
+export interface SubscriptionKeys { p256dh: string; auth: string; }
 export interface AddWishOptionRequest { title: string; url: string; }
 export interface AddWishRequest { title: string; url: string; }
 export interface DeleteWishResponse { wishesOrder: number[]; }

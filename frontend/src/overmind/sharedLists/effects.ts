@@ -14,6 +14,7 @@ type HubHandlers = {
 
 let connection: HubConnection | undefined
 let subscribedListId: number | undefined
+let readingListId: number | undefined
 
 /**
  * Opens the one live connection for this session in the background, and keeps it open.
@@ -43,6 +44,7 @@ export const connectHub = (handlers: HubHandlers) => {
     try {
       await hub.start()
       if (subscribedListId) await hub.invoke('subscribe', subscribedListId)
+      if (readingListId) await hub.invoke('readChat', readingListId)
       if (hasConnected) handlers.onReconnected()
       hasConnected = true
     } catch {
@@ -68,5 +70,14 @@ export const unsubscribeList = async () => {
   subscribedListId = undefined
   if (listId && connection?.state === HubConnectionState.Connected) {
     await connection.invoke('unsubscribe', listId)
+  }
+}
+
+/** Tells the server which chat is on screen, so it sends no push for it. */
+export const readChat = async (listId: number | undefined) => {
+  if (readingListId === listId) return
+  readingListId = listId
+  if (connection?.state === HubConnectionState.Connected) {
+    await connection.invoke('readChat', listId ?? null)
   }
 }
