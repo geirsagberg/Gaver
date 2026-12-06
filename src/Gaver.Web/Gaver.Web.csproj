@@ -25,6 +25,8 @@
   <ItemGroup>
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0"/>
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0"/>
+    <PackageReference Include="Azure.Communication.Email" Version="1.1.0"/>
+    <PackageReference Include="Azure.Identity" Version="1.21.0"/>
     <PackageReference Include="Flurl.Http" Version="4.0.2"/>
     <PackageReference Include="Hellang.Middleware.ProblemDetails" Version="6.5.1"/>
     <PackageReference Include="HybridModelBinding" Version="0.18.0"/>

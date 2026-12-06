@@ -7,11 +7,15 @@ param customDomain string = 'gaver.sagberg.net'
 
 param location string = resourceGroup().location
 
+@description('Azure Communication Services resource that sends mail. It and its email domain are managed outside this stack.')
+param communicationServiceName string = 'gaver-mail'
+
 var appName = 'gaver-web'
 
 // The GitHub Actions login that deploys code and swaps slots.
 var deployerPrincipalId = 'fab0865c-a7e2-4a64-b9f7-2b6640a20b2c'
 var websiteContributorRoleId = 'de139f84-1756-47ae-9be6-808fbbe84772'
+var communicationOwnerRoleId = '09976791-48a7-449e-bb21-39d1a415f350'
 
 // Secrets are read from Key Vault at runtime. Each secret name uses `--` as
 // the section separator, which becomes `__` in the app setting name.
@@ -20,19 +24,23 @@ var secretNames = [
   'ConnectionStrings--GaverContext'
   'auth0--ClientSecret'
   'mail--FeedbackAddress'
-  'mail--SendGridApiKey'
-  'mail--SmtpUsername'
-  'mail--SmtpPassword'
   'push--PrivateKey'
   'push--PublicKey'
 ]
 
-var appSettings = [
+var secretSettings = [
   for name in secretNames: {
     name: replace(name, '--', '__')
     value: '@Microsoft.KeyVault(VaultName=${keyVault.name};SecretName=${name})'
   }
 ]
+
+var appSettings = concat(secretSettings, [
+  {
+    name: 'mail__Endpoint'
+    value: 'https://${communicationService.properties.hostName}'
+  }
+])
 
 var siteConfig = {
   linuxFxVersion: 'DOTNET|11'
@@ -47,6 +55,10 @@ var siteConfig = {
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: 'gaver'
+}
+
+resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
+  name: communicationServiceName
 }
 
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
@@ -121,6 +133,27 @@ resource secretAccess 'Microsoft.KeyVault/vaults/accessPolicies@2023-07-01' = {
         }
       }
     ]
+  }
+}
+
+// Both slots send mail as their own identity, so neither needs a secret for it.
+resource appMailAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: communicationService
+  name: guid(communicationService.id, app.id, communicationOwnerRoleId)
+  properties: {
+    principalId: app.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', communicationOwnerRoleId)
+  }
+}
+
+resource stagingMailAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: communicationService
+  name: guid(communicationService.id, staging.id, communicationOwnerRoleId)
+  properties: {
+    principalId: staging.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', communicationOwnerRoleId)
   }
 }
 
