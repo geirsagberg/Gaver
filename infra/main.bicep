@@ -24,6 +24,9 @@ var secretNames = [
   'ConnectionStrings--GaverContext'
   'auth0--ClientSecret'
   'mail--FeedbackAddress'
+  'mail--SendGridApiKey'
+  'mail--SmtpUsername'
+  'mail--SmtpPassword'
   'push--PrivateKey'
   'push--PublicKey'
 ]
