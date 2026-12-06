@@ -5,7 +5,9 @@ import Chat from '~/components/Chat'
 import Loading from '~/components/Loading'
 import { useAppState } from '~/overmind'
 import { pageWidth } from '~/theme'
+import { isDevelopment } from '~/utils'
 import { useNavContext } from '~/utils/hooks'
+import { ChatPlacementPrototype } from './chatPrototype/ChatPlacementPrototype'
 import SharedWishListItem from './SharedWishListItem'
 
 const SharedListPage = () => {
@@ -17,6 +19,25 @@ const SharedListPage = () => {
     [currentSharedListOwner]
   )
   const [tab, setTab] = useState(0)
+  // PROTOTYPE: chat placement variants, development only.
+  if (isDevelopment && currentSharedOrderedWishes) {
+    return (
+      <ChatPlacementPrototype
+        list={
+          <>
+            {map(currentSharedOrderedWishes, (wish) => (
+              <SharedWishListItem key={wish.id} wishId={wish.id} />
+            ))}
+            {currentSharedOrderedWishes.length === 0 && (
+              <Paper sx={{ padding: '1rem' }}>
+                <Typography>Ingen ønsker enda.</Typography>
+              </Paper>
+            )}
+          </>
+        }
+      />
+    )
+  }
   return currentSharedOrderedWishes ? (
     <Box
       sx={{

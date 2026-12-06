@@ -1,5 +1,6 @@
 import { Icon, IconButton } from '@mui/material'
 import { useOvermind } from './overmind'
+import { isDevelopment } from './utils'
 
 // TODO: Move to NavContext
 export const Actions = () => {
@@ -26,6 +27,8 @@ export const Actions = () => {
         </>
       )
     case 'sharedList':
+      // PROTOTYPE: the chat placement prototype replaces this button in development.
+      if (isDevelopment) return null
       return (
         <>
           <IconButton color="inherit" onClick={toggleChat} size="large">
