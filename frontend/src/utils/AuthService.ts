@@ -25,15 +25,17 @@ export default class AuthService {
     throw new Error('Could not load auth settings')
   }
 
-  static async login() {
+  /** In fake mode, `fakeName` is who to log in as. Without it, the user is sent to the login page to pick one. */
+  static async login(fakeName?: string) {
     const returnUrl = location.pathname.includes('callback')
       ? '/'
       : location.pathname + location.search + location.hash
     if ((await loadSettings())?.fake) {
-      const name = prompt('Logg inn som', 'Test')
-      if (name) {
-        this.saveAccessToken(name, 60 * 60 * 24 * 365)
-        location.assign(returnUrl)
+      if (fakeName) {
+        this.saveAccessToken(fakeName, 60 * 60 * 24 * 365)
+        location.assign(new URLSearchParams(location.search).get('returnUrl') || '/')
+      } else {
+        location.assign('/?returnUrl=' + encodeURIComponent(returnUrl))
       }
       return
     }

@@ -44,7 +44,7 @@
       "name": "Chrome (Launch)",
       "type": "chrome",
       "request": "launch",
-      "url": "http://localhost:5000/login",
+      "url": "http://localhost:5080/login",
       "webRoot": "${workspaceRoot}/src/Gaver.Web/wwwroot",
       "sourceMaps": true,
       "port": 9222

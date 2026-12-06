@@ -19,6 +19,7 @@
     "start:backend": "cd src/Gaver.Web && cross-env ASPNETCORE_ENVIRONMENT=Development dotnet watch run",
     "start": "run-p start:frontend start:backend",
     "start:fake": "bun db && run-p start:frontend start:backend:fake",
+    "seed:fake": "sh scripts/seed-fakes.sh",
     "start:backend:fake": "cd src/Gaver.Web && dotnet watch run --launch-profile Fakes",
     "db": "docker start gaver-postgres || docker run --detach --name gaver-postgres --publish 5432:5432 --env POSTGRES_HOST_AUTH_METHOD=trust --volume gaver-postgres:/var/lib/postgresql/data postgres:17",
     "watch": "cd src/Gaver.Web && cross-env ASPNETCORE_ENVIRONMENT=Development dotnet watch run",

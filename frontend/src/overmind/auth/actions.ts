@@ -9,8 +9,8 @@ export const logOut = async ({ state }: Context) => {
   state.auth = {}
 }
 
-export const logIn = async () => {
-  await AuthService.login()
+export const logIn = async (_: Context, fakeName?: string) => {
+  await AuthService.login(fakeName)
 }
 
 export const checkSession = ({
