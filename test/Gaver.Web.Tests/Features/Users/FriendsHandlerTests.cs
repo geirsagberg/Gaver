@@ -58,4 +58,16 @@ public class FriendsHandlerTests : DbTestBase<FriendsHandler> {
 
         (await UnreadCountForBob()).Should().Be(1);
     }
+
+    [Fact]
+    public async Task Group_members_count_as_friends() {
+        var dave = new User { Name = "Dave", PrimaryIdentityId = "dave" };
+        Context.Add(dave);
+        Context.Add(new UserGroup { Name = "Familien", CreatedByUserId = bob.Id, Users = { bob, alice, dave } });
+        Context.SaveChanges();
+
+        var friends = await TestSubject.Handle(new GetFriendsRequest { UserId = bob.Id }, default);
+
+        friends.Select(f => f.Name).Should().BeEquivalentTo("Alice", "Dave");
+    }
 }

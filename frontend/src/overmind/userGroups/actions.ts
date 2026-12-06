@@ -63,12 +63,15 @@ export const createUserGroup = ({
     userGroups: { postUserGroup },
   },
   state: { userGroups },
+  actions,
 }: Context) =>
   tryOrNotify(async () => {
     if (userGroups.newGroup) {
       const userGroup = await postUserGroup(userGroups.newGroup)
       userGroups.userGroups[userGroup.id] = userGroup
       delete userGroups.newGroup
+      // Group members are friends, so the shared lists change with the group.
+      await actions.friends.loadFriends()
       showSuccess('Gruppe opprettet')
     }
   })
@@ -78,6 +81,7 @@ export const updateUserGroup = ({
     userGroups: { patchUserGroup },
   },
   state: { userGroups },
+  actions,
 }: Context) =>
   tryOrNotify(async () => {
     if (userGroups.editingGroup) {
@@ -85,6 +89,7 @@ export const updateUserGroup = ({
       await patchUserGroup(userGroup.id, userGroup)
       userGroups.userGroups[userGroup.id] = userGroup
       delete userGroups.editingGroup
+      await actions.friends.loadFriends()
       showSuccess('Gruppe oppdatert')
     }
   })
@@ -94,6 +99,7 @@ export const deleteEditingGroup = ({
     userGroups: { deleteUserGroup },
   },
   state: { userGroups },
+  actions,
 }: Context) =>
   tryOrNotify(async () => {
     if (userGroups.editingGroup) {
@@ -106,6 +112,7 @@ export const deleteEditingGroup = ({
         await deleteUserGroup(id)
         delete userGroups.userGroups[id]
         delete userGroups.editingGroup
+        await actions.friends.loadFriends()
         showSuccess('Gruppe slettet')
       }
     }
