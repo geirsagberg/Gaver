@@ -45,6 +45,8 @@ jobs:
     environment:
       name: staging
       url: ${{ steps.deploy.outputs.webapp-url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.webapp-url }}
     permissions:
       id-token: write
     steps:
@@ -84,6 +86,18 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # A newer push may have replaced staging while this run waited for
+      # approval. Swapping then would put the wrong build in production.
+      - name: Check that staging runs this commit
+        run: |
+          commit=$(curl --fail --silent --show-error "$URL/version")
+          if [ "$commit" != "$GITHUB_SHA" ]; then
+            echo "::error::Staging runs ${commit:-an unknown commit}, not $GITHUB_SHA."
+            exit 1
+          fi
+        env:
+          URL: ${{ needs.staging.outputs.url }}
 
       - name: Swap staging into production
         run: >-

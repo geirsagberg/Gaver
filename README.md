@@ -37,4 +37,4 @@ Add them at the DNS host, verify them under the domain in the portal, then conne
 
     infra/deploy.sh --parameters linkMailDomain=true
 
-CI deploys each push to `develop` to the `staging` slot, then swaps it into production after approval.
+CI deploys each push to `develop` to the `staging` slot, then swaps it into production after approval. It skips the swap if staging no longer runs that commit, so an old approval cannot put an old build back in production. `/version` returns the commit an app runs.

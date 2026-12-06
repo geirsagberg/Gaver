@@ -1,3 +1,4 @@
+using System.Reflection;
 using Gaver.Common.Extensions;
 using Gaver.Web.Exceptions;
 using Gaver.Web.Extensions;
@@ -10,6 +11,11 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 namespace Gaver.Web;
 
 public static class AppConfig {
+    // The SDK appends the commit to the informational version: "1.3.0+<sha>".
+    private static readonly string? Commit = typeof(AppConfig).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        .Split('+').ElementAtOrDefault(1);
+
     // Vite puts content-hashed bundles under /assets, so they never change and
     // can be cached forever. Everything else, index.html above all, must be
     // revalidated so clients pick up new bundle names after a deploy.
@@ -67,6 +73,9 @@ public static class AppConfig {
                 ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
             });
         }
+
+        // The commit this build came from. CI checks it before it swaps slots.
+        app.MapGet("/version", () => Commit);
 
         app.MapHub<ListHub>("/hub");
         app.MapControllers();
