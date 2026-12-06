@@ -16,7 +16,7 @@ partial class GaverContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206092328_Add_Chat_Read_State";
+    public override string LastMigrationId => "20261206093437_Add_Push_Subscriptions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -102,6 +102,42 @@ partial class GaverContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WishListId");
 
                 b.ToTable("InvitationTokens");
+            });
+
+        modelBuilder.Entity("Gaver.Data.Entities.PushSubscription", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Auth")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Endpoint")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<string>("P256dh")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Endpoint")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.ToTable("PushSubscriptions");
             });
 
         modelBuilder.Entity("Gaver.Data.Entities.User", b =>
@@ -327,6 +363,17 @@ partial class GaverContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("WishList");
+            });
+
+        modelBuilder.Entity("Gaver.Data.Entities.PushSubscription", b =>
+            {
+                b.HasOne("Gaver.Data.Entities.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("Gaver.Data.Entities.UserFriendConnection", b =>

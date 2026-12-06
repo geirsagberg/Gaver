@@ -26,6 +26,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Scrutor;
+using WebPush;
 using ProblemDetailsFactory = Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory;
 
 
@@ -84,6 +85,11 @@ public static class ServiceConfig {
 
         missingOptions.AddRange(ConfigureOptions<MailOptions>(services, configuration, "mail"));
         missingOptions.AddRange(ConfigureOptions<Auth0Settings>(services, configuration, "auth0"));
+
+        // Push is optional, so missing VAPID keys only turn it off.
+        services.Configure<PushOptions>(configuration.GetSection("push"));
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<PushOptions>>().Value);
+        services.AddSingleton<IWebPushClient>(new WebPushClient(new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })));
 
         if (missingOptions.Count != 0) {
             throw new Exception("Missing settings: " + missingOptions.ToJoinedString());

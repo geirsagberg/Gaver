@@ -23,6 +23,8 @@ var secretNames = [
   'mail--SendGridApiKey'
   'mail--SmtpUsername'
   'mail--SmtpPassword'
+  'push--PrivateKey'
+  'push--PublicKey'
 ]
 
 var appSettings = [

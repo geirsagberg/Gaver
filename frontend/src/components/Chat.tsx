@@ -1,8 +1,9 @@
 import { Badge, Box, Fab, Icon, IconButton, SwipeableDrawer, Typography } from '@mui/material'
 import { find } from 'lodash-es'
 import { useEffect } from 'react'
-import { useActions, useAppState } from '~/overmind'
+import { useActions, useAppState, useEffects } from '~/overmind'
 import ChatThread from './ChatThread'
+import PushBanner from './PushBanner'
 
 /** Room the list must leave at the bottom so the chat button never hides the last wish. */
 export const chatButtonClearance = 'calc(88px + env(safe-area-inset-bottom))'
@@ -34,20 +35,31 @@ export const ChatDrawer = () => {
   const {
     chat: { messages, isOpen, dividerMessageId },
     auth: { user },
+    routing: { currentSharedListId },
   } = useAppState()
   const {
     chat: { openChat, closeChat, addMessage, markRead },
   } = useActions()
+  const {
+    sharedLists: { readChat },
+  } = useEffects()
 
   // Messages that arrive while the app is in the background are read when you come back to the open chat.
+  // While the chat is on screen, the server sends no push for it.
   useEffect(() => {
     if (!isOpen) return
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') markRead()
+    const onVisibilityChange = () => {
+      const visible = document.visibilityState === 'visible'
+      readChat(visible ? currentSharedListId : undefined)
+      if (visible) markRead()
     }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [isOpen])
+    readChat(document.visibilityState === 'visible' ? currentSharedListId : undefined)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      readChat(undefined)
+    }
+  }, [isOpen, currentSharedListId])
 
   return (
     <SwipeableDrawer
@@ -64,6 +76,7 @@ export const ChatDrawer = () => {
           <Icon>close</Icon>
         </IconButton>
       </Box>
+      <PushBanner />
       <Box sx={{ flex: 1, minHeight: 0 }}>
         {isOpen && (
           <ChatThread

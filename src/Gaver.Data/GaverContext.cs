@@ -14,6 +14,7 @@ public class GaverContext(DbContextOptions<GaverContext> options) : DbContext(op
     public DbSet<UserGroup> UserGroups { get; set; } = null!;
     public DbSet<ChatMessage> ChatMessages { get; set; } = null!;
     public DbSet<ChatRead> ChatReads { get; set; } = null!;
+    public DbSet<PushSubscription> PushSubscriptions { get; set; } = null!;
     public DbSet<InvitationToken> InvitationTokens { get; set; } = null!;
     public DbSet<WishOption> WishOptions { get; set; } = null!;
     public DbSet<UserGroupConnection> UserGroupConnections { get; set; } = null!;
@@ -44,6 +45,7 @@ public class GaverContext(DbContextOptions<GaverContext> options) : DbContext(op
 
         });
         modelBuilder.Entity<ChatRead>(entity => { entity.HasKey(e => new { e.UserId, e.WishListId }); });
+        modelBuilder.Entity<PushSubscription>(entity => { entity.HasIndex(e => e.Endpoint).IsUnique(); });
 
         modelBuilder.Entity<InvitationToken>(entity => {
             if (Database.IsNpgsql()) {

@@ -12,7 +12,8 @@ namespace Gaver.Web.Hubs;
 public class ListHub(
     ILogger<ListHub> logger,
     GaverContext gaverContext,
-    IAccessChecker accessChecker) : Hub<IListHubClient> {
+    IAccessChecker accessChecker,
+    IChatReaders chatReaders) : Hub<IListHubClient> {
     private static readonly HashSet<UserListConnection> UserListConnections = new();
 
     public static string[] GetConnectionIdsForUser(int userId)
@@ -52,6 +53,13 @@ public class ListHub(
         await Clients.Group(groupName).UpdateUsers(GetStatus(listId));
     }
 
+    /// <summary>The chat this connection shows on screen, or null when none is visible.</summary>
+    public async Task ReadChat(int? listId) {
+        var userId = Context.User?.GetUserId() ?? throw new FriendlyException("No user logged in");
+        if (listId is { } id) await accessChecker.CheckWishListAccess(id, userId);
+        chatReaders.Set(Context.ConnectionId, userId, listId);
+    }
+
     public Task UnsubscribeAll() {
         var listIds = UserListConnections
             .Where(c => c.ConnectionId == Context.ConnectionId)
@@ -77,6 +85,7 @@ public class ListHub(
 
     public override async Task OnDisconnectedAsync(Exception? ex) {
         logger.LogDebug("Connection {ConnectionId} disconnected", Context.ConnectionId);
+        chatReaders.Set(Context.ConnectionId, 0, null);
         await UnsubscribeAll();
         await base.OnDisconnectedAsync(ex);
     }
