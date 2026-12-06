@@ -21,7 +21,7 @@ Push notifications are off until there is a VAPID key pair. `bun push:keys` stor
 
 The app runs on Azure App Service (Linux). [`infra/main.bicep`](infra/main.bicep) defines the plan, the app, its `staging` slot and the TLS certificate. The database and Key Vault are managed outside it.
 
-Secrets live in the `gaver` Key Vault. The app reads them through Key Vault references, so the template only holds secret names. A secret named `mail--SmtpPassword` becomes the setting `mail:SmtpPassword`.
+Secrets live in the `gaver` Key Vault. The app reads them through Key Vault references, so the template only holds secret names. A secret named `mail--FeedbackAddress` becomes the setting `mail:FeedbackAddress`.
 
 Every secret the template names must exist in Key Vault before you apply it. For push, that is a VAPID key pair, which `bunx web-push generate-vapid-keys` can make. A new pair cancels every existing push subscription.
 

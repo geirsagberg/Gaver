@@ -37,9 +37,7 @@
         "Fakes": "true",
         "auth0__ClientSecret": "unused",
         "mail__FeedbackAddress": "feedback@example.invalid",
-        "mail__SendGridApiKey": "unused",
-        "mail__SmtpUsername": "unused",
-        "mail__SmtpPassword": "unused"
+        "mail__Endpoint": "https://unused.invalid"
       },
       "applicationUrl": "http://0.0.0.0:5080"
     },
