@@ -10,17 +10,29 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 namespace Gaver.Web;
 
 public static class AppConfig {
+    // Vite puts content-hashed bundles under /assets, so they never change and
+    // can be cached forever. Everything else, index.html above all, must be
+    // revalidated so clients pick up new bundle names after a deploy.
     private static void SetupStaticFiles(this WebApplication app) {
-        var cachePeriod = (int) (app.Environment.IsDevelopment()
-            ? TimeSpan.FromMinutes(10).TotalSeconds
-            : TimeSpan.FromDays(365).TotalSeconds);
         var staticFileOptions = new StaticFileOptions {
             OnPrepareResponse = ctx =>
-                ctx.Context.Response.Headers.Append("Cache-Control", $"public, max-age={cachePeriod}")
+                ctx.Context.Response.Headers.CacheControl = IsAsset(ctx.Context.Request)
+                    ? "public, max-age=31536000, immutable"
+                    : "no-cache"
         };
         app.UseDefaultFiles();
         app.UseStaticFiles(staticFileOptions);
+
+        // A missing bundle means the client runs a stale index.html. Clear its
+        // cache so the next launch loads the current one.
+        app.MapWhen(ctx => IsAsset(ctx.Request), assets => assets.Run(ctx => {
+            ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+            ctx.Response.Headers["Clear-Site-Data"] = "\"cache\"";
+            return Task.CompletedTask;
+        }));
     }
+
+    private static bool IsAsset(HttpRequest request) => request.Path.StartsWithSegments("/assets");
 
     public static void SetupPipeline(this WebApplication app) {
         if (app.Environment.IsProduction()) {
