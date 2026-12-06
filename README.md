@@ -19,7 +19,7 @@ Push notifications are off until there is a VAPID key pair. `bun push:keys` stor
 
 ## Infrastructure
 
-The app runs on Azure App Service (Linux). [`infra/main.bicep`](infra/main.bicep) defines the plan, the app, its `staging` slot and the TLS certificate. The database and Key Vault are managed outside it.
+The app runs on Azure App Service (Linux). [`infra/main.bicep`](infra/main.bicep) defines the plan, the app, its `staging` slot, the TLS certificate and email through Azure Communication Services. The database and Key Vault are managed outside it.
 
 Secrets live in the `gaver` Key Vault. The app reads them through Key Vault references, so the template only holds secret names. A secret named `mail--FeedbackAddress` becomes the setting `mail:FeedbackAddress`.
 
@@ -28,5 +28,13 @@ Every secret the template names must exist in Key Vault before you apply it. For
 Apply changes with [`infra/deploy.sh`](infra/deploy.sh), which updates the `gaver-web` deployment stack:
 
     infra/deploy.sh
+
+The mail domain must be verified before Communication Services can send from it. The deploy outputs the DNS records it needs:
+
+    az stack group show --name gaver-web --resource-group gaver --query outputs.mailDnsRecords
+
+Add them at the DNS host, verify them under the domain in the portal, then connect the domain:
+
+    infra/deploy.sh --parameters linkMailDomain=true
 
 CI deploys each push to `develop` to the `staging` slot, then swaps it into production after approval.
