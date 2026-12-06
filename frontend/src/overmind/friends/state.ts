@@ -1,9 +1,7 @@
-import { UserDto } from '~/types/data'
-
-type User = UserDto
+import { FriendDto } from '~/types/data'
 
 export interface FriendsState {
-  users: Dictionary<User>
+  users: Dictionary<FriendDto>
 }
 
 export const state: FriendsState = {

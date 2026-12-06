@@ -25,6 +25,7 @@ public class AddMessageTests : DbTestBase<AddMessageHandler> {
 
         result.Should().BeEquivalentTo(new ChatMessageDto {
             Text = "Hello",
+            WishListId = user.WishList!.Id,
             User = new ChatUserDto {
                 Id = user.Id,
                 Name = user.Name

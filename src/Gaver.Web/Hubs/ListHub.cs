@@ -20,6 +20,9 @@ public class ListHub(
 
     public static string GetGroup(int listId) => $"List-{listId}";
 
+    /// <summary>Every connection of a user, so they hear about chat messages on any list they can see.</summary>
+    public static string GetUserGroup(int userId) => $"User-{userId}";
+
     public async Task<SubscriptionStatus> Subscribe(int listId) {
         var principal = Context.User ?? throw new FriendlyException("No user logged in");
         var userId = principal.GetUserId();
@@ -37,13 +40,16 @@ public class ListHub(
         return status;
     }
 
-    public override Task OnConnectedAsync() => Task.CompletedTask;
+    public override async Task OnConnectedAsync() {
+        var userId = Context.User?.GetUserId() ?? throw new FriendlyException("No user logged in");
+        await Groups.AddToGroupAsync(Context.ConnectionId, GetUserGroup(userId));
+    }
 
-    public Task Unsubscribe(int listId) {
+    public async Task Unsubscribe(int listId) {
         UserListConnections.RemoveWhere(c => c.ConnectionId == Context.ConnectionId);
-        var status = GetStatus(listId);
         var groupName = GetGroup(listId);
-        return Clients.Group(groupName).UpdateUsers(status);
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+        await Clients.Group(groupName).UpdateUsers(GetStatus(listId));
     }
 
     public Task UnsubscribeAll() {

@@ -1,4 +1,5 @@
 import {
+  Badge,
   Divider,
   Icon,
   Link,
@@ -42,6 +43,7 @@ const SharedListsMenuItem = () => {
             hideMenu()
           }}>
           <ListItemText primary={user.name} />
+          <Badge badgeContent={user.unreadCount} color="secondary" sx={{ mr: 1.5 }} />
         </ListItemButton>
       ))}
     </>

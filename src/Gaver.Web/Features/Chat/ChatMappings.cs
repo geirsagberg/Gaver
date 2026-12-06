@@ -7,6 +7,7 @@ public static class ChatMappings {
     public static Expression<Func<ChatMessage, ChatMessageDto>> ChatMessageProjection { get; } = message =>
         new ChatMessageDto {
             Id = message.Id,
+            WishListId = message.WishListId,
             Text = message.Text,
             Created = message.Created,
             User = message.User == null

@@ -26,13 +26,14 @@ export const handleInvitation = async (
 }
 
 export const acceptInvitation = ({
-  state: { invitations, friends },
+  state: { invitations },
+  actions,
   effects: {
     routing: { showSharedList },
   },
 }: Context) =>
   tryOrNotify(async () => {
     const friend = await postJson<UserDto>(`/api/invitations/${invitations.token}/accept`)
-    friends.users[friend.id] = friend
+    await actions.friends.loadFriends()
     showSharedList(friend.wishListId)
   })

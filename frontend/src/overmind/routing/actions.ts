@@ -29,31 +29,28 @@ export const handleStart = async ({
 export const onInitializeOvermind = ({
   actions,
   effects: {
-    routing: { route, start, exit, enter },
+    routing: { route, start, enter },
   },
 }: Context) => {
   const {
     auth: { checkSession, redirectIfNotLoggedIn, handleAuthentication },
     myList: { handleMyList },
-    routing: { handleStart, setCurrentSharedList, setCurrentPage },
+    routing: { handleStart, setCurrentPage },
     invitations: { handleInvitation },
-    sharedLists: { handleSharedList },
+    sharedLists: { handleSharedList, leaveSharedList },
     userGroups: { handleUserGroups },
   } = actions
-  enter(async (_, next) => {
+  enter(async (ctx, next) => {
     await checkSession()
+    if (!ctx.pathname.startsWith('/list/')) await leaveSharedList()
     next()
   })
   route('/', handleStart)
   route('/mylist', redirectIfNotLoggedIn, handleMyList)
   route('/callback', handleAuthentication)
   route('/invitations/:token', redirectIfNotLoggedIn, handleInvitation)
-  route('/list/:listId', redirectIfNotLoggedIn, handleSharedList)
+  route('/list/:listId/:view?', redirectIfNotLoggedIn, handleSharedList)
   route('/userGroups', redirectIfNotLoggedIn, handleUserGroups)
   route('*', () => setCurrentPage('notFound'))
-  exit('/list/:listId', async (_, next) => {
-    setCurrentSharedList(undefined)
-    next()
-  })
   start()
 }

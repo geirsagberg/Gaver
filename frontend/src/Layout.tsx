@@ -1,4 +1,5 @@
-import { AppBar, Box, Icon, IconButton, Toolbar, Typography } from '@mui/material'
+import { AppBar, Badge, Box, Icon, IconButton, Toolbar, Typography } from '@mui/material'
+import { some } from 'lodash-es'
 import { Suspense } from 'react'
 import { Actions } from './Actions'
 import Expander from './components/Expander'
@@ -13,7 +14,9 @@ const Layout = () => {
   const {
     auth: { isLoggedIn },
     app: { title },
+    friends: { users },
   } = useAppState()
+  const hasUnread = some(users, (u) => u.unreadCount > 0)
 
   const {
     app: { showMenu },
@@ -40,7 +43,9 @@ const Layout = () => {
               }}
               onClick={showMenu}
               size="large">
-              <Icon>menu</Icon>
+              <Badge variant="dot" color="secondary" invisible={!hasUnread}>
+                <Icon>menu</Icon>
+              </Badge>
             </IconButton>
             <Typography variant="h6" color="inherit" style={{ marginRight: '1rem' }}>
               {title ? title : 'Gaver'}

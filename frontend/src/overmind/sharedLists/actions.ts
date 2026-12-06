@@ -14,10 +14,13 @@ export const onUpdateUsers = ({ state }: Context, users: Dictionary<User>) => {
   }
 }
 
+let latestNavigation = 0
+let loadingList: Promise<unknown> = Promise.resolve()
+
 export const handleSharedList = async (
   {
     actions,
-    state: { auth, friends },
+    state: { auth, friends, routing },
     effects: {
       routing: { redirect },
       sharedLists: { subscribeList },
@@ -27,26 +30,60 @@ export const handleSharedList = async (
 ) => {
   const {
     routing: { setCurrentPage, setCurrentSharedList },
-    chat: { clearMessages, loadMessages, onMessageAdded },
-    sharedLists: { loadSharedList, onUpdateUsers },
+    chat: { clearMessages, loadMessages, setChatOpen },
+    sharedLists: { loadSharedList },
   } = actions
   const listId = +args.params['listId']
+  const view = args.params['view']
   if (listId === auth.user?.wishListId) {
     redirect('/')
-  } else if (!some(friends.users, (u) => u.wishListId === listId)) {
+  } else if (!some(friends.users, (u) => u.wishListId === listId) || (view && view !== 'chat')) {
     redirect('/notfound')
   } else {
+    const navigation = ++latestNavigation
     setCurrentPage('sharedList')
-    setCurrentSharedList(listId)
-    clearMessages()
-    await loadSharedList(listId)
-    await loadMessages(listId)
-    await subscribeList(listId, {
-      onRefresh: () => loadSharedList(listId),
-      onUpdateUsers,
-      onMessageAdded,
-    })
+    if (routing.currentSharedListId !== listId) {
+      setCurrentSharedList(listId)
+      clearMessages()
+      loadingList = Promise.all([loadSharedList(listId), loadMessages(listId)])
+    }
+    // Opening the chat while the list loads waits for it, and only the latest route sets the drawer.
+    await loadingList
+    if (navigation !== latestNavigation) return
+    setChatOpen(view === 'chat')
+    await subscribeList(listId)
   }
+}
+
+export const leaveSharedList = async ({
+  actions,
+  state: { routing },
+  effects: {
+    sharedLists: { unsubscribeList },
+  },
+}: Context) => {
+  if (routing.currentSharedListId === undefined) return
+  latestNavigation++
+  actions.chat.setChatOpen(false)
+  actions.routing.setCurrentSharedList(undefined)
+  await unsubscribeList()
+}
+
+/** Loads what may have changed while the live connection was down. */
+export const onReconnected = async ({ actions, state: { routing, chat } }: Context) => {
+  const listId = routing.currentSharedListId
+  if (!listId) {
+    actions.friends.loadFriends()
+    return
+  }
+  actions.sharedLists.loadSharedList(listId)
+  await Promise.all([actions.friends.loadFriends(), actions.chat.loadMessages(listId)])
+  if (chat.isOpen && document.visibilityState === 'visible') actions.chat.markRead()
+}
+
+/** Called when the live connection reports that someone changed the open list. */
+export const onRefresh = ({ actions, state: { routing } }: Context) => {
+  if (routing.currentSharedListId) actions.sharedLists.loadSharedList(routing.currentSharedListId)
 }
 
 export const loadSharedList = (

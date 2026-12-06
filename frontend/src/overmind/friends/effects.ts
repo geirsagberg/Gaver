@@ -1,4 +1,4 @@
 import { getJson } from '~/utils/ajax'
-import { UserDto } from '~/types/data'
+import { FriendDto } from '~/types/data'
 
-export const getFriends = () => getJson<UserDto[]>('/api/friends')
+export const getFriends = () => getJson<FriendDto[]>('/api/friends')
